@@ -50,10 +50,24 @@ export class Game {
     }
   }
 
+  // A storage problem must not stop the game, so it is logged and play goes on
+  // from memory. Returns whether the save worked.
   save() {
-    mkdirSync(dirname(this.file), { recursive: true });
-    writeFileSync(`${this.file}.tmp`, JSON.stringify(this.state));
-    renameSync(`${this.file}.tmp`, this.file);
+    try {
+      mkdirSync(dirname(this.file), { recursive: true });
+      writeFileSync(`${this.file}.tmp`, JSON.stringify(this.state));
+      renameSync(`${this.file}.tmp`, this.file);
+      this.saveFailed = false;
+      return true;
+    } catch (err) {
+      if (!this.saveFailed) {
+        console.error(`WARNING: can't save games to ${this.file} (${err.message}). ` +
+          'Games still work, but a restart will lose them. If permission was denied, run: ' +
+          'docker compose exec --user 0:0 bot chown -R node:node /data');
+      }
+      this.saveFailed = true;
+      return false;
+    }
   }
 
   // Every word ordered by closeness to the secret. The secret itself is rank 1.

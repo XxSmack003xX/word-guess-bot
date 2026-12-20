@@ -76,6 +76,11 @@ channel is never deleted, and `!giveup` deletes nothing.
   bot fails, Cloudflare may be challenging it. Turn Bot Fight Mode off.
 - **Token rejected:** the token must come from your own server, not
   fluxer.com or Discord.
+- **Games are lost after a restart:** the bot can't write to its data folder,
+  and the log says so. Run
+  `docker compose exec --user 0:0 bot chown -R node:node /data`, then
+  `docker compose restart bot`. This mostly happens when `/data` is a folder on
+  your server instead of the named volume.
 - **Old messages aren't deleted:** give the bot Manage Messages in that channel.
   If your community requires two-factor authentication for moderation, the bot's
   owner may need it turned on too.

@@ -16,6 +16,7 @@ const handle = createHandler(game, {
   prefix: process.env.PREFIX || '!',
   guessChannels: (process.env.GUESS_CHANNELS || '').split(',').map((s) => s.trim()).filter(Boolean),
 });
+game.save(); // warns right away if the data folder can't be written to
 console.log(`Loaded ${data.words.length} words and ${data.secrets.length} secret words.`);
 
 const client = await Client.fromDiscovery(FLUXER_URL.replace(/\/+$/, ''));
@@ -66,6 +67,7 @@ client.on(Events.MessageCreate, async (message) => {
     }
   } catch (err) {
     console.error('Could not handle a message:', err);
+    await message.reply('Something went wrong. The details are in my log.', { ping: false }).catch(() => {});
   }
 });
 
