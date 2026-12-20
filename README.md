@@ -8,15 +8,35 @@ contact contexto.me, and its daily word is not the same as theirs.
 
 ## Set up
 
-You need Docker, and about 100 MB of download for the word data.
+You need Docker with Compose, and about 100 MB of download for the word data.
 
-1. On your Fluxer server, open User Settings > Applications. Create an
-   application, generate a bot token, and invite the bot to your community.
-   Let it view channels, send messages and read message history.
-2. In this folder, run `cp .env.example .env`, then set `FLUXER_URL` and
-   `FLUXER_BOT_TOKEN` in `.env`.
+First, create the bot. On your Fluxer server, open User Settings > Applications.
+Create an application, generate a bot token, and invite the bot to your
+community. Give it these permissions: View Channel, Send Messages, Read Message
+History and Manage Messages.
+
+Then pick one way to run it.
+
+### With one file, no clone
+
+1. Save [`compose.standalone.yaml`](compose.standalone.yaml) as `compose.yaml`
+   in an empty folder, or paste it into a tool like Portainer.
+2. Fill in `FLUXER_URL` and `FLUXER_BOT_TOKEN`.
+3. Run `docker compose up -d --build`. Docker fetches the code from GitHub.
+
+Run the same command again to update.
+
+### From a clone
+
+Use this if you want to edit the secret words.
+
+1. Clone this repository and open its folder.
+2. Run `cp .env.example .env`, then set `FLUXER_URL` and `FLUXER_BOT_TOKEN`.
 3. Run `docker compose up -d --build`.
-4. Run `docker compose logs -f`. You should see `Online as ...`.
+
+To update, run `git pull` first, then the same command.
+
+Either way, `docker compose logs -f` should show `Online as ...`.
 
 ## Commands
 
@@ -33,14 +53,20 @@ You need Docker, and about 100 MB of download for the word data.
 Each channel has one game at a time, shared by everyone in it. Games survive a
 restart.
 
+When someone wins, the bot deletes that game's messages: the commands, guesses
+and its own replies. The winning guess and the result stay. Other chat in the
+channel is never deleted, and `!giveup` deletes nothing.
+
 ## Change things
 
-- Settings are in `.env`. After a change, run `docker compose up -d`.
+- Settings are in `.env`, or in the compose file if you use the single-file
+  setup. After a change, run `docker compose up -d`.
+- Set `DELETE_AFTER_WIN` to `false` to keep every message.
 - Set `GUESS_CHANNELS` to let people guess without typing `!g`.
-- Secret words are in `secrets.txt`. After a change, run
+- Secret words are in `secrets.txt` (clone only). After a change, run
   `docker compose up -d --build`.
 
-## If it won't start
+## If something goes wrong
 
 - **Build fails while downloading:** the server can't reach github.com.
 - **It can't find the Fluxer server:** open
@@ -48,6 +74,9 @@ restart.
   bot fails, Cloudflare may be challenging it. Turn Bot Fight Mode off.
 - **Token rejected:** the token must come from your own server, not
   fluxer.com or Discord.
+- **Old messages aren't deleted:** give the bot Manage Messages in that channel.
+  If your community requires two-factor authentication for moderation, the bot's
+  owner may need it turned on too.
 
 ## Credits
 

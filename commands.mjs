@@ -43,8 +43,7 @@ export function createHandler(game, { prefix = '!', guessChannels = [] } = {}) {
     }
   };
 
-  // Returns the reply text, or null when the message isn't for the bot.
-  return function handle({ content, channelId, userName }) {
+  const respond = ({ content, channelId, userName }) => {
     const text = (content ?? '').trim();
     const by = cleanName(userName);
 
@@ -86,5 +85,16 @@ export function createHandler(game, { prefix = '!', guessChannels = [] } = {}) {
       default:
         return null; // probably meant for another bot
     }
+  };
+
+  // Returns null when the message isn't for the bot. Otherwise returns the reply,
+  // the game it belongs to (if any), and whether it just won that game.
+  return function handle(message) {
+    const before = game.current(message.channelId);
+    const text = respond(message);
+    if (!text) return null;
+    const after = game.current(message.channelId);
+    const won = Boolean(before && !after && before.guesses.at(-1)?.rank === 1);
+    return { text, game: before ?? after, won };
   };
 }

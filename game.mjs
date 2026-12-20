@@ -103,9 +103,15 @@ export class Game {
       const remember = Math.floor(secrets.length / 2);
       this.state.recent[channel] = remember ? [...recent, secret].slice(-remember) : [];
     }
-    this.state.games[channel] = { kind, date: today, secret, guesses: [] };
+    this.state.games[channel] = { kind, date: today, secret, guesses: [], messages: [] };
     this.save();
     return { status: 'started' };
+  }
+
+  // Remembers a chat message that belongs to a game, so it can be deleted later.
+  track(game, messageId) {
+    (game.messages ??= []).push(messageId);
+    this.save();
   }
 
   finish(channel) {

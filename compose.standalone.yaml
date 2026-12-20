@@ -1,0 +1,28 @@
+# Runs the bot without cloning the repository. Save as compose.yaml, fill in the
+# two settings marked REQUIRED, then run: docker compose up -d --build
+# Keep your copy private, because it will hold your bot token.
+name: word-guess-bot
+
+services:
+  bot:
+    build: https://github.com/XxSmack003xX/word-guess-bot.git#main
+    init: true
+    restart: unless-stopped
+    environment:
+      # REQUIRED: the address people use to open your Fluxer server
+      FLUXER_URL: "https://chat.example.com"
+      # REQUIRED: the bot token from your own Fluxer server
+      FLUXER_BOT_TOKEN: ""
+      PREFIX: "!"
+      # Optional: channel IDs, separated by commas, where people can guess
+      # without typing !g
+      GUESS_CHANNELS: ""
+      # Delete a game's messages once the word is guessed
+      DELETE_AFTER_WIN: "true"
+      # Decides when the daily word changes
+      TZ: "UTC"
+    volumes:
+      - bot-data:/data
+
+volumes:
+  bot-data:
