@@ -1,0 +1,64 @@
+name: Docker image
+
+# Every push to main is built and checked. Publishing a release also pushes the
+# image to ghcr.io/xxsmack003xx/word-guess-bot.
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/xxsmack003xx/word-guess-bot
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up the builder
+        run: docker buildx create --use
+
+      - name: Build
+        run: docker buildx build --load -t bot:test .
+
+      - name: Check the word data
+        run: |
+          docker run --rm bot:test node --input-type=module -e '
+            const { Game, loadWords } = await import("/app/game.mjs");
+            const data = loadWords("/app");
+            const game = new Game(data, "/data/test.json");
+            game.start("c", "random");
+            console.log(data.words.length, "words,", data.secrets.length, "secret words");
+            for (const w of ["ocean", "dog", "music"]) console.log(w, "->", game.nearest(w, 12).join(", "));
+            for (const w of ["dogs", "news", "glasses"]) console.log(w, "counts as", data.aliases.get(w) ?? w);
+            if (data.words.length < 10000 || data.secrets.length < 400) process.exit(1);
+          '
+
+      - name: Check that the bot and its library load
+        run: |
+          docker run --rm bot:test 2>&1 | tee out.txt || true
+          grep -q "Set FLUXER_URL and FLUXER_BOT_TOKEN" out.txt
+          docker run --rm bot:test node --input-type=module -e '
+            const { Client, Events } = await import("@fluxerjs/core");
+            if (typeof Client.fromDiscovery !== "function" || !Events.Ready || !Events.MessageCreate) process.exit(1);
+            console.log("library ok");
+          '
+
+      - name: Publish
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker buildx build --push --platform linux/amd64,linux/arm64 \
+            -t "$IMAGE:${TAG#v}" -t "$IMAGE:latest" .

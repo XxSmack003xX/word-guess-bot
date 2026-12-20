@@ -8,7 +8,7 @@ contact contexto.me, and its daily word is not the same as theirs.
 
 ## Set up
 
-You need Docker with Compose, and about 100 MB of download for the word data.
+You need Docker with Compose.
 
 First, create the bot. On your Fluxer server, open User Settings > Applications.
 Create an application, generate a bot token, and invite the bot to your
@@ -22,13 +22,15 @@ Then pick one way to run it.
 1. Save [`compose.standalone.yaml`](compose.standalone.yaml) as `compose.yaml`
    in an empty folder, or paste it into a tool like Portainer.
 2. Fill in `FLUXER_URL` and `FLUXER_BOT_TOKEN`.
-3. Run `docker compose up -d --build`. Docker fetches the code from GitHub.
+3. Run `docker compose up -d`. Docker pulls the ready-made image from
+   `ghcr.io/xxsmack003xx/word-guess-bot`.
 
-Run the same command again to update.
+To update, run `docker compose pull`, then `docker compose up -d`.
 
 ### From a clone
 
-Use this if you want to edit the secret words.
+Use this if you want to edit the secret words. It builds the image on your
+server, which downloads about 100 MB of word data.
 
 1. Clone this repository and open its folder.
 2. Run `cp .env.example .env`, then set `FLUXER_URL` and `FLUXER_BOT_TOKEN`.

@@ -1,11 +1,12 @@
 # Runs the bot without cloning the repository. Save as compose.yaml, fill in the
-# two settings marked REQUIRED, then run: docker compose up -d --build
+# two settings marked REQUIRED, then run: docker compose up -d
+# To update: docker compose pull && docker compose up -d
 # Keep your copy private, because it will hold your bot token.
 name: word-guess-bot
 
 services:
   bot:
-    build: https://github.com/XxSmack003xX/word-guess-bot.git#main
+    image: ghcr.io/xxsmack003xx/word-guess-bot:latest
     init: true
     restart: unless-stopped
     environment:
