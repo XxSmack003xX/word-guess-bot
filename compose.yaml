@@ -1,0 +1,13 @@
+name: word-guess-bot
+
+services:
+  bot:
+    build: .
+    init: true
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - bot-data:/data
+
+volumes:
+  bot-data:

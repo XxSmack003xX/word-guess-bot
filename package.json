@@ -1,0 +1,9 @@
+{
+  "name": "word-guess-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node bot.mjs", "build-words": "node build-words.mjs" },
+  "dependencies": { "@fluxerjs/core": "^3.5.0" }
+}
